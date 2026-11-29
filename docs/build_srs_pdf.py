@@ -262,11 +262,16 @@ def md_to_story(md_text, styles):
 
         # ── Bullet / list items ──────────────────────────────────────────────
         bl_match = re.match(r"^[-*]\s+(.*)", line)
-        num_match = re.match(r"^\d+\.\s+(.*)", line)
-        if bl_match or num_match:
-            text = (bl_match or num_match).group(1)
-            bullet = "•" if bl_match else "○"
-            story.append(Paragraph(f"{bullet}  {md_inline(text)}", styles["Bullet"]))
+        num_match = re.match(r"^(\d+)\.\s+(.*)", line)
+        if bl_match:
+            text = bl_match.group(1)
+            story.append(Paragraph(f"&bull;  {md_inline(text)}", styles["Bullet"]))
+            i += 1
+            continue
+        elif num_match:
+            num = num_match.group(1)
+            text = num_match.group(2)
+            story.append(Paragraph(f"{num}.  {md_inline(text)}", styles["Bullet"]))
             i += 1
             continue
 

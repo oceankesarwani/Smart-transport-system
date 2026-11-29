@@ -121,28 +121,6 @@ The remainder of this document is organized as follows:
 
 The Smart Public Transport System is a **standalone, offline academic simulation** that runs locally via Streamlit on a user's machine. It is not a module of any larger production system.
 
-```
-┌─────────────────────────────────────────────────────┐
-│               User's Web Browser                    │
-│          (Streamlit UI at localhost:8501)            │
-└─────────────────────┬───────────────────────────────┘
-                      │
-        ┌─────────────▼─────────────┐
-        │       src/ui/app.py       │  ← Streamlit Dashboard
-        └──────┬───────────┬────────┘
-               │           │
-   ┌───────────▼──┐   ┌────▼──────────────┐
-   │ CrowdPredictor│   │ SmartTransitRouter │
-   │  (ML Model)   │   │  (Dijkstra-based) │
-   └───────┬───────┘   └────────┬──────────┘
-           │                    │
-   ┌───────▼────────────────────▼──────┐
-   │          DataLoader               │
-   │  (stations.csv, routes.csv,       │
-   │   historical_crowd.csv)           │
-   └───────────────────────────────────┘
-```
-
 The system has **no internet dependency** after installation. It does not communicate with any external API, database server, or cloud service.
 
 ### 2.2 Product Functions
