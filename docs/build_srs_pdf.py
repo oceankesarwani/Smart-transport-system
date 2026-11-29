@@ -245,23 +245,28 @@ def md_to_story(md_text, styles):
                 from PIL import Image as PILImage
                 with PILImage.open(img_path) as im:
                     w, h = im.size
-                avail_w = page_w
-                display_w = min(avail_w, 440)
-                display_h = display_w * h / w
-                story.append(Spacer(1, 8))
-                story.append(Image(str(img_path), width=display_w, height=display_h))
+                max_w = min(page_w, 440)
+                max_h = 220
+                scale = min(max_w / w, max_h / h)
+                display_w = w * scale
+                display_h = h * scale
+                img_elements = [
+                    Spacer(1, 6),
+                    Image(str(img_path), width=display_w, height=display_h)
+                ]
                 if caption:
-                    story.append(Spacer(1, 4))
+                    img_elements.append(Spacer(1, 4))
                     caption_style = ParagraphStyle(
                         'ImgCaption',
-                        fontName='Helvetica-Oblique',
+                        fontName='Helvetica-Bold',
                         fontSize=8.5,
                         leading=11,
-                        textColor=C_MUTED,
+                        textColor=C_INK,
                         alignment=TA_CENTER
                     )
-                    story.append(Paragraph(escape_xml(caption), caption_style))
-                story.append(Spacer(1, 8))
+                    img_elements.append(Paragraph(escape_xml(caption), caption_style))
+                img_elements.append(Spacer(1, 8))
+                story.append(KeepTogether(img_elements))
             i += 1
             continue
 

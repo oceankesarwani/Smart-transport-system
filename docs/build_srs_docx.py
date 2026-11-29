@@ -247,9 +247,9 @@ def build():
                     p_cap = doc.add_paragraph()
                     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
                     r_cap = p_cap.add_run(caption)
-                    r_cap.font.italic = True
+                    r_cap.font.bold = True
                     r_cap.font.size = Pt(8.5)
-                    r_cap.font.color.rgb = MUTED
+                    r_cap.font.color.rgb = INK
             i += 1
             continue
 

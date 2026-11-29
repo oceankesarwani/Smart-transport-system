@@ -39,6 +39,19 @@
    - 3.5 Quality Attributes
 4. [Requirements Traceability Matrix](#4-requirements-traceability-matrix)
 5. [Appendix](#5-appendix)
+   - Appendix A — Routing Cost Function Detail
+   - Appendix B — Data Provenance
+   - Appendix C — Benchmark Results Summary
+   - Appendix D — Limitations
+
+### List of Figures
+- **Figure 1:** High-Level System Architecture and Component Interaction (Section 2.1)
+- **Figure 2:** Use Case Diagram — Commuter and Developer Scenarios (Section 2.2)
+- **Figure 3:** Scenario Execution Activity Flow and Routing Pipeline (Section 2.2)
+- **Figure 4:** Streamlit Interactive Dashboard Interface (Section 3.1.1)
+- **Figure 5:** Data Flow Diagram — Offline Model Training vs. Online Trip Inference (Section 3.1.2)
+- **Figure 6:** System Interaction Sequence Diagram (Section 3.1.4)
+- **Figure 7:** Simulation Benchmark Results Across Operational Regimes (Appendix C)
 
 ---
 
@@ -136,6 +149,10 @@ The system shall provide the following major functions at a high level:
 5. **Network Visualisation** — Render an interactive map of the transit network with station congestion heatmap.
 6. **Simulation Disclosure** — Clearly identify all results as synthetic simulation output, not real-world data.
 
+![Figure 2: Use Case Diagram — Commuter and Developer Scenarios](figures/use_cases.png)
+
+![Figure 3: Scenario Execution Activity Flow and Routing Pipeline](figures/workflow.png)
+
 ### 2.3 User Characteristics
 
 | User Type | Technical Level | Primary Goal |
@@ -187,6 +204,8 @@ No specialist transit domain knowledge is required to operate the UI. No login o
 - **UI-05:** The system shall display an interactive network chart showing all stations and routes, with colour-coded congestion levels and station tooltips.
 - **UI-06:** The system shall use colour labels, route badges, and data tables in addition to colour encoding, so results are accessible without relying on colour alone.
 
+![Figure 4: Streamlit Interactive Dashboard Interface](figures/dashboard.png)
+
 #### 3.1.2 Software Interfaces
 
 - **SW-01:** The system shall read station topology from `data/stations.csv` using the `DataLoader` module.
@@ -195,6 +214,8 @@ No specialist transit domain knowledge is required to operate the UI. No login o
 - **SW-04:** The system shall load the trained model artifact from `models/crowd_predictor.pkl` using the `CrowdPredictor` module.
 - **SW-05:** The system shall store benchmark results in `results/routing_benchmark.csv`, model metrics in `results/model_metrics.json`, test results in `results/test_report.csv`, and coverage data in `results/coverage.json`.
 
+![Figure 5: Data Flow Diagram — Offline Model Training vs. Online Trip Inference](figures/data_flow.png)
+
 #### 3.1.3 Hardware Interfaces
 
 - **HW-01:** The system shall run on any machine capable of running Python 3.11 with at least 2 GB of available RAM and a modern web browser.
@@ -202,6 +223,8 @@ No specialist transit domain knowledge is required to operate the UI. No login o
 #### 3.1.4 Communication Interfaces
 
 - **COM-01:** The system shall not require any active network connection during normal operation after package installation.
+
+![Figure 6: System Interaction Sequence Diagram](figures/sequence.png)
 
 ---
 
@@ -429,6 +452,8 @@ The benchmark evaluates 10,640 route comparisons = 7 scenarios × 380 ordered st
 | Mean route-pair search time | 0.909 ms |
 
 **Representative illustrative case:** S04 → S14, Thursday 18:00, Storm, p = 2. Baseline (S04→S01→S12→S14): 22 min, avg ρ = 0.406. Smart (S04→S18→S15→S14): 25 min, avg ρ = 0.323 (−20.4% exposure).
+
+![Figure 7: Simulation Benchmark Results Across Operational Regimes](figures/routing_comparison.png)
 
 ### Appendix D — Limitations
 
