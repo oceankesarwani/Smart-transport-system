@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, PageBreak,
-    Table, TableStyle, HRFlowable, KeepTogether
+    Table, TableStyle, HRFlowable, KeepTogether, Image
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
@@ -59,13 +59,13 @@ def build_styles():
     add("Cover_Meta",     fontName="Helvetica",       fontSize=10, leading=14,
         spaceAfter=3,  textColor=C_INK)
     add("H1",             fontName="Helvetica-Bold",  fontSize=16, leading=20,
-        spaceBefore=18, spaceAfter=6, textColor=C_INK)
+        spaceBefore=18, spaceAfter=6, textColor=C_INK, keepWithNext=True)
     add("H2",             fontName="Helvetica-Bold",  fontSize=12, leading=16,
-        spaceBefore=14, spaceAfter=4, textColor=C_INK)
+        spaceBefore=14, spaceAfter=4, textColor=C_INK, keepWithNext=True)
     add("H3",             fontName="Helvetica-Bold",  fontSize=10.5, leading=14,
-        spaceBefore=10, spaceAfter=3, textColor=C_ACCENT)
+        spaceBefore=10, spaceAfter=3, textColor=C_ACCENT, keepWithNext=True)
     add("H4",             fontName="Helvetica-Bold",  fontSize=10, leading=13,
-        spaceBefore=8,  spaceAfter=3, textColor=C_INK)
+        spaceBefore=8,  spaceAfter=3, textColor=C_INK, keepWithNext=True)
     add("Body",           fontName="Helvetica",       fontSize=9.5, leading=14,
         spaceAfter=6,  textColor=C_INK)
     add("Bullet",         fontName="Helvetica",       fontSize=9.5, leading=13,
@@ -235,6 +235,36 @@ def md_to_story(md_text, styles):
             i += 1
             continue
 
+        # ── Image ────────────────────────────────────────────────────────────
+        img_match = re.match(r"^!\[(.*?)\]\((.*?)\)", line)
+        if img_match:
+            caption = img_match.group(1)
+            img_rel_path = img_match.group(2)
+            img_path = (DOCS / img_rel_path).resolve()
+            if img_path.exists():
+                from PIL import Image as PILImage
+                with PILImage.open(img_path) as im:
+                    w, h = im.size
+                avail_w = page_w
+                display_w = min(avail_w, 440)
+                display_h = display_w * h / w
+                story.append(Spacer(1, 8))
+                story.append(Image(str(img_path), width=display_w, height=display_h))
+                if caption:
+                    story.append(Spacer(1, 4))
+                    caption_style = ParagraphStyle(
+                        'ImgCaption',
+                        fontName='Helvetica-Oblique',
+                        fontSize=8.5,
+                        leading=11,
+                        textColor=C_MUTED,
+                        alignment=TA_CENTER
+                    )
+                    story.append(Paragraph(escape_xml(caption), caption_style))
+                story.append(Spacer(1, 8))
+            i += 1
+            continue
+
         # ── Horizontal rule ──────────────────────────────────────────────────
         if re.match(r"^-{3,}$", line) or re.match(r"^\*{3,}$", line):
             story.append(HRFlowable(width="100%", thickness=0.5, color=C_BORDER, spaceAfter=6))
@@ -247,6 +277,8 @@ def md_to_story(md_text, styles):
             level = len(h_match.group(1))
             text = h_match.group(2)
             sty = {1: "H1", 2: "H2", 3: "H3", 4: "H4"}.get(level, "H4")
+            if level == 2 and re.match(r"^[2-5]\.\s+", text):
+                story.append(PageBreak())
             if level == 1:
                 story.append(HRFlowable(width="100%", thickness=1.5, color=C_ACCENT, spaceAfter=4))
             story.append(Paragraph(md_inline(text), styles[sty]))

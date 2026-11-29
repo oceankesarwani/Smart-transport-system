@@ -233,6 +233,26 @@ def build():
             i += 1
             continue
 
+        # ── Image ────────────────────────────────────────────────────────────
+        img_match = re.match(r"^!\[(.*?)\]\((.*?)\)", line)
+        if img_match:
+            caption = img_match.group(1)
+            img_rel_path = img_match.group(2)
+            img_path = (DOCS / img_rel_path).resolve()
+            if img_path.exists():
+                p_img = doc.add_paragraph()
+                p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p_img.add_run().add_picture(str(img_path), width=Inches(5.5))
+                if caption:
+                    p_cap = doc.add_paragraph()
+                    p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    r_cap = p_cap.add_run(caption)
+                    r_cap.font.italic = True
+                    r_cap.font.size = Pt(8.5)
+                    r_cap.font.color.rgb = MUTED
+            i += 1
+            continue
+
         # ── Headings ─────────────────────────────────────────────────────────
         h = re.match(r"^(#{1,4})\s+(.*)", line)
         if h:
